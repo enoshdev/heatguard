@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeatGuard — Worker Safety System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #EA5A25;
+            --bg: #0F172A;
+            --card: #1E293B;
+            --border: #334155;
+            --text: #F1F5F9;
+            --muted: #94A3B8;
+            --safe: #22C55E;
+            --safe-bg: #14532D;
+            --caution: #F59E0B;
+            --caution-bg: #451A03;
+            --danger: #F97316;
+            --danger-bg: #431407;
+            --emergency: #EF4444;
+            --emergency-bg: #450A0A;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #080F1E;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 28px 24px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-brand .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand .logo span { color: var(--primary); }
+
+        .sidebar-brand .tagline {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 8px 12px;
+            margin-top: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            border-left: 3px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: var(--card);
+            color: var(--text);
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-link .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            background: var(--bg);
+        }
+
+        .topbar {
+            padding: 24px 32px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--safe);
+            border-radius: 50%;
+        }
+
+        .content-area {
+            padding: 24px 32px 48px;
+        }
+
+        /* FLASH MESSAGES */
+        .flash-messages {
+            padding: 0 32px;
+            margin-bottom: 8px;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flash-success {
+            background: #14532D;
+            color: #86EFAC;
+            border: 1px solid #166534;
+        }
+
+        .flash-error, .flash-danger {
+            background: #450A0A;
+            color: #FCA5A5;
+            border: 1px solid #7F1D1D;
+        }
+
+        .flash-info {
+            background: #1E3A5F;
+            color: #93C5FD;
+            border: 1px solid #1D4ED8;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* BADGES */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .badge-safe { background: var(--safe-bg); color: var(--safe); }
+        .badge-caution { background: var(--caution-bg); color: var(--caution); }
+        .badge-danger { background: var(--danger-bg); color: var(--danger); }
+        .badge-emergency { background: var(--emergency-bg); color: var(--emergency); }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            transition: all 0.15s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { background: var(--card); color: var(--text); }
+
+        .btn-danger {
+            background: var(--emergency-bg);
+            color: var(--emergency);
+            border: 1px solid var(--emergency);
+        }
+
+        /* FORMS */
+        .form-group { margin-bottom: 20px; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select.form-control option { background: var(--card); }
+
+        .form-error {
+            color: var(--emergency);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(51,65,85,0.5);
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* GRID HELPERS */
+        .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+
+        /* HAMBURGER */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 16px; left: 16px;
+            z-index: 200;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 18px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 99;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger { display: block; }
+            .sidebar { transform: translateX(-240px); }
+            .sidebar.open { transform: translateX(0); }
+            .overlay.open { display: block; }
+            .main-content { margin-left: 0; }
+            .grid-4 { grid-template-columns: repeat(2,1fr); }
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .topbar { padding: 24px 16px 0; }
+            .content-area { padding: 16px 16px 48px; }
+            .flash-messages { padding: 0 16px; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo">🔥 Heat<span>Guard</span></div>
+        <div class="tagline">WORKER SAFETY SYSTEM</div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="/sites/" class="nav-link {% if '/sites' in request.path %}active{% endif %}">
+            <span class="nav-icon">🏗️</span> Sites
+        </a>
+        <a href="/alerts/" class="nav-link {% if '/alerts' in request.path %}active{% endif %}">
+            <span class="nav-icon">🚨</span> Alerts
+        </a>
+        <a href="/reports" class="nav-link {% if '/reports' in request.path %}active{% endif %}">
+            <span class="nav-icon">📋</span> Reports
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/auth/logout" class="nav-link">
+            <span class="nav-icon">🚪</span> Logout
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="page-title">{% block page_title %}{% endblock %}</div>
+        {% if current_user.is_authenticated %}
+        <div class="topbar-right">
+            <div class="user-badge">
+                <div class="dot"></div>
+                {{ current_user.name }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        {% if category == 'success' %}✅{% elif category == 'error' or category == 'danger' %}❌{% else %}ℹ️{% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="content-area">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block page_title %}Safety Report{% endblock %}
+
+{% block head %}
+<style>
+.report-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+.report-topbar p { font-size: 13px; color: var(--muted); }
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.stat-icon {
+    font-size: 24px; width: 48px; height: 48px;
+    border-radius: 12px; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stat-val { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 13px; color: var(--muted); }
+.stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.section-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+.section-card-title {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.day-circles { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.day-circle-wrap { text-align: center; }
+.day-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; margin: 0 auto 6px;
+}
+.day-name { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.day-temp { font-size: 11px; color: var(--text); font-weight: 600; }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.site-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid rgba(51,65,85,0.4);
+}
+.site-row:last-child { border-bottom: none; }
+.site-row-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.site-row-left { flex: 1; }
+.progress-bar-bg {
+    height: 6px; background: rgba(255,255,255,0.05);
+    border-radius: 10px; overflow: hidden; width: 100%; max-width: 300px;
+}
+.progress-bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+.site-row-status { font-size: 13px; font-weight: 600; white-space: nowrap; margin-left: 20px; }
+.legal-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+.legal-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.legal-card-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.legal-list { list-style: none; padding: 0; margin-bottom: 20px; }
+.legal-list li {
+    font-size: 13px; color: var(--muted);
+    padding: 8px 0; border-bottom: 1px solid rgba(51,65,85,0.3);
+    display: flex; gap: 10px;
+}
+.legal-list li:last-child { border-bottom: none; }
+.legal-list li::before { content: '⚖️'; flex-shrink: 0; }
+@media print {
+    .sidebar, .topbar, .report-topbar button { display: none !important; }
+    .main-content { margin-left: 0 !important; }
+}
+@media(max-width:768px) {
+    .stat-row { grid-template-columns: 1fr; }
+    .report-topbar { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-topbar">
+    <p>Heat monitoring summary for all your construction sites</p>
+    <button onclick="window.print()" class="btn btn-primary">📥 Download Report</button>
+</div>
+
+<div class="stat-row">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15);">📊</div>
+        <div>
+            <div class="stat-val">{{ total_readings }}</div>
+            <div class="stat-lbl">Days Monitored</div>
+        </div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid {% if total_alerts > 0 %}#F97316{% else %}var(--border){% endif %};">
+        <div class="stat-icon" style="background:rgba(249,115,22,0.15);">🚨</div>
+        <div>
+            <div class="stat-val" style="color:{% if total_alerts > 0 %}#F97316{% else %}var(--text){% endif %};">{{ total_alerts }}</div>
+            <div class="stat-lbl">Alerts This Week</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.15);">🌡️</div>
+        <div>
+            {% if most_dangerous_day %}
+            <div class="stat-val">{{ most_dangerous_day.date.strftime('%a') }}</div>
+            <div class="stat-lbl">Hottest Day</div>
+            <div class="stat-sub">Peak: {{ most_dangerous_day.max_wbgt|round(1) }}°C WBGT</div>
+            {% else %}
+            <div class="stat-val">—</div>
+            <div class="stat-lbl">Hottest Day</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-card-title">📅 This Week at a Glance</div>
+    <div class="day-circles">
+        {% for day in weekly_stats %}
+            {% set wbgt = day.max_wbgt or 0 %}
+            {% set circle_color = '#16A34A' if wbgt < 32 else '#D97706' if wbgt < 38 else '#DC2626' %}
+            <div class="day-circle-wrap">
+                <div class="day-circle" style="background:{{ circle_color }};">{{ day.date.strftime('%d') }}</div>
+                <div class="day-name">{{ day.date.strftime('%a') }}</div>
+                <div class="day-temp">{{ day.max_temp|round(0)|int }}°C</div>
+            </div>
+        {% else %}
+            <p style="color:var(--muted);font-size:14px;">No data for this week yet.</p>
+        {% endfor %}
+    </div>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#16A34A;"></div> Safe (below 32)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#D97706;"></div> Caution (32–38)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#DC2626;"></div> Danger (above 38)</div>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-card-title">🏗️ Your Sites This Week</div>
+    {% if site_compliance %}
+        {% for s in site_compliance %}
+            {% set comp = s.compliance|float %}
+            {% set bar_color = '#22C55E' if comp >= 90 else '#F59E0B' if comp >= 60 else '#EF4444' %}
+            {% set status_text = 'All clear ✅' if comp >= 90 else 'Some alerts ⚠️' if comp >= 60 else 'Needs attention 🚨' %}
+            <div class="site-row">
+                <div class="site-row-left">
+                    <div class="site-row-name">{{ s.name }}</div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width:{{ comp }}%;background:{{ bar_color }};"></div>
+                    </div>
+                </div>
+                <div class="site-row-status" style="color:{{ bar_color }};">{{ status_text }}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--muted);font-size:14px;">No site data available.</p>
+    {% endif %}
+</div>
+
+<div class="legal-card">
+    <div class="legal-card-title">⚖️ This Report is Legal Compliance Evidence</div>
+    <div class="legal-card-sub">Download as proof of compliance for municipal inspections and labour department audits.</div>
+    <ul class="legal-list">
+        <li>Supreme Court of India — M.K. Ranjitsinh v. Union of India (2024): Right to protection from extreme heat recognized as fundamental right under Article 21</li>
+        <li>NDMA Heat Action Plan 2025 — Mandatory heat safety protocols for all construction workers and outdoor labour</li>
+        <li>Ministry of Labour Heatwave Advisory 2025 — Special protections required for daily wage workers and informal sector employees</li>
+        <li>OSHWC Code 2020, Section 23 — Occupational safety and health standards for construction sites</li>
+        <li>HeatWatch Survey 2024 — 51.81% of construction workers experienced heat exhaustion during work hours</li>
+    </ul>
+    <button onclick="window.print()" class="btn btn-primary">📥 Download Safety Report</button>
+</div>
+{% endblock %}

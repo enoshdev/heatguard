@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% block page_title %}Add New Site{% endblock %}
+
+{% block head %}
+<style>
+.form-card {
+    max-width: 680px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+}
+.section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    margin-top: 28px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+.section-title:first-child { margin-top: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 7px;
+}
+.form-control {
+    width: 100%;
+    background: #0B1426;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.form-control:focus { outline: none; border-color: var(--primary); }
+select.form-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+}
+select.form-control option { background: #1E293B; color: #F1F5F9; }
+.form-error { color: #EF4444; font-size: 12px; margin-top: 4px; }
+
+.location-box {
+    background: rgba(255,107,53,0.05);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+.location-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+.location-row { display: flex; gap: 10px; }
+.location-row input {
+    flex: 1;
+    background: #0B1426;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+}
+.location-row input:focus { outline: none; border-color: var(--primary); }
+.location-found {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #22C55E;
+    display: none;
+}
+.location-err {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #EF4444;
+    display: none;
+}
+
+.heat-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 8px; }
+.heat-card {
+    background: #0B1426;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    user-select: none;
+}
+.heat-card:hover { border-color: var(--primary); }
+.heat-card.selected {
+    border-color: var(--primary);
+    background: rgba(255,107,53,0.08);
+}
+.heat-card input { display: none; }
+.heat-icon { font-size: 26px; margin-bottom: 8px; }
+.heat-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.heat-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+@media(max-width:768px) {
+    .form-row, .heat-cards { grid-template-columns: 1fr; }
+    .form-card { padding: 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:20px;">
+    <p style="color:var(--muted);font-size:14px;">Fill in the details below to start monitoring heat at this site.</p>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <!-- SITE NAME -->
+        <div class="section-title">📋 Site Name</div>
+        <div class="form-group">
+            <label>Site Name</label>
+            <input type="text" name="name" class="form-control"
+                placeholder="e.g. Kukatpally Site A"
+                value="{{ form.name.data or '' }}">
+            {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <!-- LOCATION -->
+        <div class="section-title">📍 Location</div>
+        <div class="location-box">
+            <div class="location-hint">🔍 Type your site area and click Find — city and address will fill automatically</div>
+            <div class="location-row">
+                <input type="text" id="loc_search"
+                    placeholder="e.g. Madhapur, Hyderabad"
+                    onkeypress="if(event.key==='Enter'){event.preventDefault();findLoc();}">
+                <button type="button" class="btn btn-primary" onclick="findLoc()" id="findBtn">📍 Find</button>
+            </div>
+            <div class="location-found" id="loc_ok"></div>
+            <div class="location-err" id="loc_err"></div>
+        </div>
+
+        <input type="hidden" id="latitude" name="latitude" value="{{ form.latitude.data or '' }}">
+        <input type="hidden" id="longitude" name="longitude" value="{{ form.longitude.data or '' }}">
+        {% for e in form.latitude.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" id="city_field" name="city" class="form-control"
+                    placeholder="e.g. Hyderabad"
+                    value="{{ form.city.data or '' }}">
+            </div>
+            <div class="form-group">
+                <label>Address (optional)</label>
+                <input type="text" id="address_field" name="address" class="form-control"
+                    placeholder="Street / landmark"
+                    value="{{ form.address.data or '' }}">
+            </div>
+        </div>
+
+        <!-- WORKERS -->
+        <div class="section-title">👷 Workers & Schedule</div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Number of Workers</label>
+                <input type="number" name="worker_count" class="form-control"
+                    placeholder="e.g. 45" min="0"
+                    value="{{ form.worker_count.data or 0 }}">
+                {% for e in form.worker_count.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="form-group">
+                <label>Supervisor Name</label>
+                <input type="text" name="supervisor_name" class="form-control"
+                    placeholder="Full name"
+                    value="{{ form.supervisor_name.data or '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Supervisor Phone</label>
+            <input type="tel" name="supervisor_phone" class="form-control"
+                placeholder="10-digit mobile number"
+                value="{{ form.supervisor_phone.data or '' }}">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Work Start Time</label>
+                <select name="work_start_time" class="form-control">
+                    {% set start = form.work_start_time.data or '07:00' %}
+                    {% set times = ['04:00','05:00','06:00','07:00','08:00','09:00','10:00','11:00','12:00'] %}
+                    {% set labels = ['4:00 AM','5:00 AM','6:00 AM','7:00 AM','8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM'] %}
+                    {% for i in range(times|length) %}
+                    <option value="{{ times[i] }}" {% if start == times[i] %}selected{% endif %}>{{ labels[i] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Work End Time</label>
+                <select name="work_end_time" class="form-control">
+                    {% set end = form.work_end_time.data or '18:00' %}
+                    {% set etimes = ['12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'] %}
+                    {% set elabels = ['12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM','9:00 PM'] %}
+                    {% for i in range(etimes|length) %}
+                    <option value="{{ etimes[i] }}" {% if end == etimes[i] %}selected{% endif %}>{{ elabels[i] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- HEAT LEVEL -->
+        <div class="section-title">🌡️ Heat Alert Level</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Choose based on your city's typical summer temperature</p>
+
+        <div class="heat-cards">
+            <label class="heat-card" onclick="pickHeat(this)">
+                <input type="radio" name="alert_threshold" value="32.0">
+                <div class="heat-icon">🌤️</div>
+                <div class="heat-name">Normal</div>
+                <div class="heat-sub">Mild weather cities</div>
+            </label>
+            <label class="heat-card selected" onclick="pickHeat(this)">
+                <input type="radio" name="alert_threshold" value="38.0" checked>
+                <div class="heat-icon">🌡️</div>
+                <div class="heat-name">Hot City</div>
+                <div class="heat-sub">Hyderabad, Delhi, Chennai</div>
+            </label>
+            <label class="heat-card" onclick="pickHeat(this)">
+                <input type="radio" name="alert_threshold" value="40.0">
+                <div class="heat-icon">🔥</div>
+                <div class="heat-name">Extreme</div>
+                <div class="heat-sub">Desert / peak summer</div>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <a href="/sites/" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">💾 Save Site</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function findLoc() {
+    var q = document.getElementById('loc_search').value.trim();
+    if (!q) { showErr('Please type a location name first'); return; }
+
+    var btn = document.getElementById('findBtn');
+    btn.textContent = '⏳ Finding...';
+    btn.disabled = true;
+
+    fetch('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(q) + '&format=json&limit=1', {
+        headers: { 'Accept-Language': 'en' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.textContent = '📍 Find';
+        btn.disabled = false;
+        if (data && data.length > 0) {
+            var r = data[0];
+            document.getElementById('latitude').value = r.lat;
+            document.getElementById('longitude').value = r.lon;
+
+            var parts = r.display_name.split(',');
+            var cityField = document.getElementById('city_field');
+            var addrField = document.getElementById('address_field');
+            if (!cityField.value && parts.length >= 3)
+                cityField.value = parts[parts.length - 3].trim();
+            if (!addrField.value)
+                addrField.value = parts.slice(0, 2).join(',').trim();
+
+            var ok = document.getElementById('loc_ok');
+            ok.textContent = '✅ Found: ' + r.display_name;
+            ok.style.display = 'block';
+            document.getElementById('loc_err').style.display = 'none';
+        } else {
+            showErr('Not found. Try "Area, City" e.g. Madhapur, Hyderabad');
+        }
+    })
+    .catch(() => {
+        btn.textContent = '📍 Find';
+        btn.disabled = false;
+        showErr('Network error. Check internet and try again.');
+    });
+}
+
+function showErr(msg) {
+    var e = document.getElementById('loc_err');
+    e.textContent = '❌ ' + msg;
+    e.style.display = 'block';
+    document.getElementById('loc_ok').style.display = 'none';
+}
+
+function pickHeat(card) {
+    document.querySelectorAll('.heat-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+}
+</script>
+{% endblock %}

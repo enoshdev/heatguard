@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeatGuard — Create Account</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #0F172A;
+            color: #F1F5F9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .auth-wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 900px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+        }
+
+        /* LEFT PANEL */
+        .auth-left {
+            width: 320px;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #1a0a00 0%, #2d1500 50%, #1a0a00 100%);
+            padding: 48px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 200px; height: 200px;
+            background: rgba(255,107,53,0.15);
+            border-radius: 50%;
+        }
+        .auth-left::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: -40px;
+            width: 150px; height: 150px;
+            background: rgba(255,107,53,0.08);
+            border-radius: 50%;
+        }
+        .left-brand { position: relative; z-index: 1; }
+        .left-brand .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .left-brand .logo span { color: #FF6B35; }
+        .left-brand .tagline {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 32px;
+        }
+        .left-steps { position: relative; z-index: 1; }
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: #FF6B35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+        .step-text h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 2px;
+        }
+        .step-text p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.4;
+        }
+        .left-footer {
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RIGHT PANEL */
+        .auth-right {
+            flex: 1;
+            background: #1E293B;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .auth-right h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #F1F5F9;
+            margin-bottom: 6px;
+        }
+        .auth-right .subtitle {
+            font-size: 13px;
+            color: #94A3B8;
+            margin-bottom: 28px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%;
+            background: #0F172A;
+            border: 1px solid #334155;
+            color: #F1F5F9;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.15s;
+        }
+        .form-control:focus { outline: none; border-color: #FF6B35; }
+        select.form-control {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        select.form-control option { background: #1E293B; }
+        .form-error { color: #EF4444; font-size: 11px; margin-top: 3px; }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #334155;
+        }
+        .section-label:first-child { margin-top: 0; }
+
+        .flash {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .flash-error, .flash-danger {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #FCA5A5;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: #FF6B35;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s;
+            margin-top: 8px;
+        }
+        .btn-submit:hover { background: #EA5A25; }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #94A3B8;
+        }
+        .auth-link a {
+            color: #FF6B35;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-link a:hover { text-decoration: underline; }
+
+        @media(max-width:700px) {
+            .auth-left { display: none; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <!-- LEFT -->
+    <div class="auth-left">
+        <div class="left-brand">
+            <div class="logo">🔥 Heat<span>Guard</span></div>
+            <div class="tagline">Worker Safety Monitoring System</div>
+        </div>
+
+        <div class="left-steps">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    <h4>Create your account</h4>
+                    <p>Register as a site contractor in seconds</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    <h4>Add your sites</h4>
+                    <p>Register each construction site with location</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                    <h4>Monitor & stay safe</h4>
+                    <p>Get instant alerts when heat reaches danger levels</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">© 2025 HeatGuard · Protecting Workers from Heat</div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="auth-right">
+        <h2>Create Account 🏗️</h2>
+        <p class="subtitle">Start protecting your workers from heat stress today</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="section-label">👤 Your Details</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    {{ form.name(class="form-control", placeholder="Your full name") }}
+                    {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label>Company Name</label>
+                    {{ form.company_name(class="form-control", placeholder="Construction company") }}
+                    {% for e in form.company_name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    {{ form.email(class="form-control", placeholder="your@email.com") }}
+                    {% for e in form.email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    {{ form.phone(class="form-control", placeholder="10-digit mobile") }}
+                    {% for e in form.phone.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="section-label">🔒 Password</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password</label>
+                    {{ form.password(class="form-control", placeholder="Min 6 characters") }}
+                    {% for e in form.password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    {{ form.confirm_password(class="form-control", placeholder="Repeat password") }}
+                    {% for e in form.confirm_password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="section-label">🌐 Preferences</div>
+            <div class="form-group">
+                <label>Preferred Language for SMS Alerts</label>
+                {{ form.language(class="form-control") }}
+                {% for e in form.language.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+            </div>
+
+            <button type="submit" class="btn-submit">Create Account →</button>
+        </form>
+
+        <div class="auth-link">
+            Already have an account? <a href="/auth/login">Sign in here</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

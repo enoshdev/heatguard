@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block page_title %}Construction Sites{% endblock %}
+
+{% block head %}
+<style>
+.site-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+}
+.site-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.site-card-top { height: 5px; }
+.site-card-body { padding: 20px; }
+.site-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.site-city { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.site-temp { font-size: 38px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.site-temp-label { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.site-meta {
+    display: flex;
+    gap: 16px;
+    padding: 12px;
+    background: rgba(15,23,42,0.5);
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+.site-meta-item { font-size: 13px; color: var(--muted); }
+.site-meta-item strong { color: var(--text); display: block; font-size: 14px; }
+.site-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.empty-sites {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 64px 24px;
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+}
+.empty-sites .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-sites h3 { color: var(--text); margin-bottom: 8px; }
+.empty-sites p { font-size: 14px; margin-bottom: 24px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <p style="color:var(--muted);font-size:14px;">Monitor heat conditions and worker safety at each location</p>
+    <a href="/sites/add" class="btn btn-primary">+ Add New Site</a>
+</div>
+
+<div class="grid-3">
+    {% if sites %}
+        {% for site in sites %}
+        {% set level = site.latest_reading.danger_level if site.latest_reading else 'safe' %}
+        {% set color = '#22C55E' if level == 'safe' else '#F59E0B' if level == 'caution' else '#F97316' if level == 'danger' else '#EF4444' %}
+        <a href="/sites/{{ site.id }}" class="site-card">
+            <div class="site-card-top" style="background:{{ color }};"></div>
+            <div class="site-card-body">
+                <div class="site-name">{{ site.name }}</div>
+                <div class="site-city">📍 {{ site.city or 'Location not set' }}</div>
+                {% if site.latest_reading %}
+                <div class="site-temp" style="color:{{ color }};">{{ site.latest_reading.temperature }}°C</div>
+                <div class="site-temp-label">Current Temperature</div>
+                {% else %}
+                <div class="site-temp" style="color:var(--muted);">—</div>
+                <div class="site-temp-label">No readings yet</div>
+                {% endif %}
+                <div class="site-meta">
+                    <div class="site-meta-item">
+                        <strong>👷 {{ site.worker_count }}</strong>Workers
+                    </div>
+                    <div class="site-meta-item">
+                        <strong>{{ site.supervisor_name or '—' }}</strong>Supervisor
+                    </div>
+                </div>
+                <div class="site-card-footer">
+                    <span class="badge badge-{{ level }}">{{ level|upper }}</span>
+                    <span style="font-size:13px;color:var(--primary);font-weight:600;">View Details →</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    {% else %}
+        <div class="empty-sites">
+            <div class="icon">🏗️</div>
+            <h3>No sites added yet</h3>
+            <p>Add your first construction site to start monitoring heat safety</p>
+            <a href="/sites/add" class="btn btn-primary">+ Add First Site</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

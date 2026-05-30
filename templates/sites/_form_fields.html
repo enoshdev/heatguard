@@ -1,0 +1,50 @@
+<div class="form-grid">
+    <div class="form-group span-2">
+        <label class="form-label" for="name">{{ form.name.label.text }}</label>
+        {{ form.name(id="name", class="form-control") }}
+        {% for error in form.name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="latitude">{{ form.latitude.label.text }}</label>
+        {{ form.latitude(id="latitude", step="any", class="form-control") }}
+        {% for error in form.latitude.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="longitude">{{ form.longitude.label.text }}</label>
+        {{ form.longitude(id="longitude", step="any", class="form-control") }}
+        {% for error in form.longitude.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <p class="form-note">Tip: Right-click your site on Google Maps and copy the latitude/longitude coordinates.</p>
+    </div>
+    <div class="form-group span-2">
+        <label class="form-label" for="address">{{ form.address.label.text }}</label>
+        {{ form.address(id="address", class="form-control") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="city">{{ form.city.label.text }}</label>
+        {{ form.city(id="city", class="form-control") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="worker_count">{{ form.worker_count.label.text }}</label>
+        {{ form.worker_count(id="worker_count", class="form-control") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="work_start_time">{{ form.work_start_time.label.text }}</label>
+        {{ form.work_start_time(id="work_start_time", class="form-control", placeholder="07:00") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="work_end_time">{{ form.work_end_time.label.text }}</label>
+        {{ form.work_end_time(id="work_end_time", class="form-control", placeholder="18:00") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="supervisor_name">{{ form.supervisor_name.label.text }}</label>
+        {{ form.supervisor_name(id="supervisor_name", class="form-control") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="supervisor_phone">{{ form.supervisor_phone.label.text }}</label>
+        {{ form.supervisor_phone(id="supervisor_phone", class="form-control") }}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="alert_threshold">{{ form.alert_threshold.label.text }}</label>
+        {{ form.alert_threshold(id="alert_threshold", step="any", class="form-control") }}
+    </div>
+</div>
