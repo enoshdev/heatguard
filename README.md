@@ -1,1 +1,1 @@
-Didn't add a proper README.md file rey will update the proper file for the review.
+NO proper README.md file added, will add shortly for the hackathon review.
